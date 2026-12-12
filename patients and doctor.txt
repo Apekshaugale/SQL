@@ -1,0 +1,334 @@
+Display patients whose age is greater than the average age.
+
+SQL> select patient_name from patient where
+  2  age >(select avg(age) from patient);
+
+PATIENT_NAME
+--------------------
+Amit
+Neha
+Rohit
+Pooja
+Anil
+Suresh
+Latha
+Manoj
+Seema
+Vikas
+Sanjay
+Ramesh
+Mehul
+Pankaj
+Nitin
+
+15 rows selected.
+
+2.Display doctor(s) who earn the maximum salary.
+SQL> select doctor_name from doctor where
+  2  salary = (select max(salary) from doctor);
+
+DOCTOR_NAME
+--------------------
+Dr. Pooja
+
+
+3.Display patients who were admitted on the earliest admit date.
+SQL> select patient_name from patient
+  2  where admit_date in(select min(admit_date) from patient);
+
+PATIENT_NAME
+--------------------
+Amit
+
+4.Display doctors whose salary is greater than the average doctor salary.
+
+SQL> select doctor_name from doctor where salary >(select avg(salary)
+  2  from doctor);
+
+DOCTOR_NAME
+--------------------
+Dr. Arun
+Dr. Meena
+Dr. Anita
+Dr. Ramesh
+Dr. Pooja
+
+5.Display patients whose age is equal to the minimum age.
+SQL> select patient_name from patient where age =(
+  2  select min(age) from patient);
+
+PATIENT_NAME
+--------------------
+Aarav
+
+
+6.Display doctors having the maximum experience.
+SQL> select doctor_name from doctor where experience_yrs =(
+  2  select max(experience_yrs) from doctor);
+
+DOCTOR_NAME
+--------------------
+Dr. Pooja
+
+1 rows selected.
+
+
+7.Display patients admitted after the average admit date.
+SQL> SELECT patient_name
+  2  FROM patient
+  3  WHERE admit_date > (
+  4      SELECT SYSDATE + AVG(admit_date - SYSDATE)
+  5      FROM patient
+  6  );
+
+PATIENT_NAME
+--------------------
+Seema
+Vikas
+Nisha
+Sanjay
+Kavya
+Ramesh
+Shilpa
+Ayaan
+Mehul
+Ritu
+Sahil
+Pankaj
+Isha
+Nitin
+
+14 rows selected.
+
+
+8.Display patients whose age is greater than the average age of male patients.
+SQL> select patient_name from patient
+  2  where age>(select avg(age) from patient
+  3  where gender='Male');
+
+PATIENT_NAME
+--------------------
+Amit
+Neha
+Rohit
+Pooja
+Suresh
+Latha
+Manoj
+Vikas
+Sanjay
+Ramesh
+Mehul
+Pankaj
+Nitin
+13 rows selected.
+
+
+9.Display doctors whose salary is greater than the average salary of Cardiologists.
+SQL> select doctor_name from doctor
+  2  where salary>(select avg(salary) from doctor
+  3  where specialization='Cardiology');
+
+DOCTOR_NAME
+--------------------
+Dr. Ramesh
+Dr. Pooja
+
+10.Display patients whose age is equal to the average age of their disease group.
+SQL> select patient_name from patient where
+  2  age in(select avg(age) from patient group by disease);
+
+SELECT p.patient_name
+FROM patient p
+WHERE p.age = (
+    SELECT AVG(age)
+    FROM patient
+    WHERE disease = p.disease
+);
+PATIENT_NAME
+--------------------
+Rohit
+Kiran
+Anil
+Ritu
+Suresh
+Latha
+Anusha
+Sanjay
+Kavya
+Ramesh
+Ayaan
+Mehul
+Isha
+
+13 rows selected.
+
+11. Display patients whose doctor specialization is Cardiology or Neurology.
+SQL> select patient_name from patient
+  2  where doctor_id in (select doctor_id from
+  3  doctor where specialization='Cardiology' or specialization='Neurology');
+
+PATIENT_NAME
+--------------------
+Amit
+Neha
+Rohit
+Pooja
+Vikas
+Nisha
+
+6 rows selected.
+
+
+12.Display patients whose doctor experience is in the list of doctors having more than 7  years experience.
+SQL> select patient_name from patient where doctor_id in (select doctor_id
+  2  from doctor where experience_yrs>7);
+
+PATIENT_NAME
+--------------------
+Amit
+Neha
+Rohit
+Pooja
+Divya
+Anusha
+Vikas
+Nisha
+Shilpa
+
+9 rows selected.
+
+13.Display doctors who are treating patients from Pune or Mumbai.
+SQL> select doctor_name from doctor where
+  2  doctor_id in (select doctor_id from
+  3  patient where city='Pune' or city='Mumbai');
+
+DOCTOR_NAME
+--------------------
+Dr. Arun
+Dr. Meena
+Dr. Ravi
+Dr. Kavita
+Dr. Anita
+Dr. Neha
+Dr. Mohan
+
+7 rows selected.
+
+
+14.Display patients suffering from diseases treated by doctors earning more than 1,00,000.
+SQL> select patient_name from patient where doctor_id in (select doctor_id
+  2  from doctor where salary >100000);
+
+SQL> SELECT patient_name
+  2  FROM patient
+  3  WHERE disease IN (
+  4      SELECT disease
+  5      FROM patient
+  6      WHERE doctor_id IN (
+  7          SELECT doctor_id
+  8          FROM doctor
+  9          WHERE salary > 100000
+ 10      )
+ 11  );
+
+PATIENT_NAME
+--------------------
+Amit
+Neha
+Rohit
+Pooja
+Divya
+Anusha
+Vikas
+Nisha
+Shilpa
+
+9 rows selected.
+
+
+15.Display patients whose age is greater than ANY patient having Heart Problem.
+SQL> select patient_name from patient where age >any(select
+  2  age from patient where disease='Heart Problem');
+
+PATIENT_NAME
+--------------------
+Vikas
+Suresh
+Ramesh
+Rohit
+Latha
+Sanjay
+Amit
+Pankaj
+Pooja
+Mehul
+Manoj
+Nitin
+
+12 rows selected.
+
+16.Display doctors whose salary is greater than ANY Neurology doctor.
+SQL> select doctor_name from doctor where salary> any (
+  2  select salary from doctor where specialization='Neurology');
+
+DOCTOR_NAME
+--------------------
+Dr. Pooja
+Dr. Ramesh
+Dr. Arun
+
+
+17.Display patients admitted later than ANY patient from Pune.
+SQL> select patient_name from patient where admit_date >any (select admit_date
+  2  from patient where city='Pune');
+
+PATIENT_NAME
+--------------------
+Nitin
+Isha
+Pankaj
+Sahil
+Ritu
+Mehul
+Ayaan
+Shilpa
+Ramesh
+Kavya
+Sanjay
+Nisha
+Vikas
+Seema
+Manoj
+Aarav
+Rahul
+Anusha
+Divya
+Latha
+Suresh
+Ritu
+Anil
+Sneha
+Kiran
+Pooja
+Rohit
+Neha
+
+28 rows selected.
+
+18.Display doctors whose experience is greater than ANY doctor treating Skin diseases.
+SQL> select doctor_name from doctor where
+  2  doctor_id in(select doctor_id from doctor where experience_yrs >any(
+  3  select experience_yrs from doctor where  specialization='Dermatology'));
+
+DOCTOR_NAME
+--------------------
+Dr. Arun
+Dr. Meena
+Dr. Ravi
+Dr. Suresh
+Dr. Anita
+Dr. Ramesh
+Dr. Pooja
+
+7 rows selected.

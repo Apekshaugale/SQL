@@ -1,0 +1,208 @@
+  11.Display students whose trainer teaches SQL or PLSQL.
+
+
+   12.Display students whose trainer experience is IN the list of trainers having more than 5    years experience.
+
+
+13.Display students who belong to courses handled by trainers earning more than 60,000.
+SQL> select * from student where trainer_id in (select trainer_id from
+  2  trainer where salary>60000);
+
+
+14.Display trainers who train students from Pune or Mumbai.
+SQL> select * from trainer where trainer_id in (select trainer_id from student where  city='Pune' or city='Mumbai');
+
+15.Display students whose fees is greater than ANY SQL student.
+SQL> select student_name,fees from student where fees >any(select fees from student where course='SQL');
+
+
+16.Display students whose fees is greater than ANY student from Pune.
+SQL> select student_name from student where fees >any (select
+  2  fees from student where city='Pune');
+
+
+17.Display trainers whose salary is greater than ANY Power BI trainer.
+SQL> select * from trainer where salary > Any (select salary from
+  2  trainer where subject='Power BI');
+
+
+18.Display students whose joining date is later than ANY student of Java course.
+SQL> SELECT *
+  2  FROM student
+  3  WHERE join_date > ANY (
+  4      SELECT join_date
+  5      FROM student
+  6      WHERE UPPER(course) = 'JAVA'
+  7  );
+
+
+19..Display all students along with their trainer name and subject.
+QL> select student_name ,trainer_name,subject
+  2  from trainer inner join student
+  3  on trainer.trainer_id=student.trainer_id;
+
+SQL> select student_name ,trainer_name ,subject from
+  2  student,trainer where student.trainer_id=trainer.trainer_id;
+
+
+20.Display student name, course, and trainer salary.
+SQL> select s.* ,t.* from student s inner join trainer t
+  2  on s.trainer_id=t.trainer_id;
+
+
+SQL> select student_name ,course,salary from student inner join trainer on trainer.trainer_id=student.trainer_id;
+
+21.Display all trainers and the students under them.
+
+SQL> SELECT t.trainer_id, t.trainer_name, t.subject, s.student_id, s.student_name
+  2  FROM trainer t
+  3  LEFT JOIN student s ON t.trainer_id = s.trainer_id
+  4  ORDER BY t.trainer_id;
+
+22.Display trainers who do not have any students.
+SELECT t.trainer_name
+FROM trainer t
+LEFT JOIN student s ON t.trainer_id = s.trainer_id
+WHERE s.student_id IS NULL;
+
+
+23.Display trainer name and total number of students under each trainer.
+SQL> select t.trainer_name ,count(s.student_id)
+  2  from trainer t left join student s
+  3  on t.trainer_id=s.trainer_id
+  4  group by t.trainer_name,t.trainer_id;
+
+24.Display students who are learning SQL along with trainer experience.
+SQL> select student_name ,experience_yrs
+  2  from trainer inner join student
+  3  on trainer.trainer_id=student.trainer_id
+  4  and course='SQL';
+
+
+25.Display students whose trainer has more than 5 years of experience.
+SQL> select s.student_name
+  2  from student s where trainer_id in (select trainer_id from
+  3  trainer where experience_yrs>5);
+
+SELECT s.student_name
+FROM student s
+INNER JOIN trainer t ON s.trainer_id = t.trainer_id
+WHERE t.experience_yrs > 5;
+
+
+26.Display students whose trainer salary is greater than 60,000.
+
+
+27.Display trainers who train students from Pune.
+
+
+28.Display trainers who teach Power BI and their students.
+
+29.Display all trainers even if they have no students.
+SQL> SELECT t.trainer_name, s.student_name
+  2  FROM trainer t
+  3  LEFT JOIN student s ON t.trainer_id = s.trainer_id;
+
+
+30.Display all students even if trainer details are missing.
+SQL> SELECT t.trainer_name, s.student_name
+  2  FROM trainer t
+  3  right JOIN student s ON t.trainer_id = s.trainer_id;
+
+
+31.Display trainers without students using LEFT JOIN.
+SQL> SELECT t.trainer_name
+  2  FROM trainer t
+  3  LEFT JOIN student s ON t.trainer_id = s.trainer_id
+  4  WHERE s.student_id IS NULL;
+
+
+32.Display students without trainers using RIGHT JOIN (if possible).
+SQL> SELECT s.student_name
+  2  from trainer t right join student s
+  3  on s.trainer_id=t.trainer_id
+  4  where t.trainer_id is null;
+
+
+33.Display total trainers and total students together.
+
+SQL> SELECT
+  2      COUNT(DISTINCT t.trainer_id) AS total_trainers,
+  3      COUNT(DISTINCT s.student_id) AS total_students
+  4  FROM trainer t
+  5  FULL OUTER JOIN student s ON t.trainer_id = s.trainer_id;
+
+34.Display trainer who has maximum number of students.
+SELECT t.trainer_id, t.trainer_name, COUNT(s.student_id) AS total_students
+FROM trainer t
+INNER JOIN student s ON t.trainer_id = s.trainer_id
+GROUP BY t.trainer_id, t.trainer_name
+HAVING COUNT(s.student_id) = (
+    SELECT MAX(COUNT(student_id))
+    FROM student
+    GROUP BY trainer_id
+);
+
+
+35.Display course which has highest total fees collection.
+SELECT course, SUM(fees) AS total_fees
+FROM student
+GROUP BY course
+HAVING SUM(fees) = (
+    SELECT MAX(SUM(fees))
+    FROM student
+    GROUP BY course
+);
+
+
+36.Display city having maximum number of students.
+SQL> select city ,count(student_id) from student
+  2  group by city
+  3  having count(student_id)=(select max(count(student_id)) from
+  4  student
+  5  group by city);
+
+
+37.Display trainer whose students joined most recently.
+select trainer_name from trainer where 
+trainer_id in (select trainer_id from student 
+where join_date in (select max(join_date) from
+student));
+
+
+38.Display trainers whose average student fees is greater than 18,000.
+SQL> SELECT trainer_name
+  2  FROM trainer
+  3  WHERE trainer_id IN (
+  4      SELECT trainer_id
+  5      FROM student
+  6      GROUP BY trainer_id
+  7      HAVING AVG(fees) > 18000
+  8  );
+
+
+39.Display students trained by SQL trainers.
+SQL> select student_name from student where
+  2  trainer_id in (select trainer_id from trainer where subject='SQL');
+
+
+40.Display trainers who have students from Mumbai.
+SQL> select trainer_name from trainer
+  2  where trainer_id in (select trainer_id from student
+  3  where city='Mumbai');
+
+
+41.Display students whose trainer earns maximum salary.
+SQL> select student_name  from student
+   where trainer_id in (select trainer_id from trainer where salary =
+    (select max(salary) from trainer));
+
+
+42.Display trainers who teach students paying more than average fees.
+select trainer_name from trainer
+where trainer_id in (select trainer_id from student where fees >(
+select avg(fees) from student));
+
+43.Display students who belong to the trainer having maximum experience
+select student_name from student where trainer_id in (select trainer_id from 
+trainer where experience_yrs =(select max(experience_yrs) from trainer));
